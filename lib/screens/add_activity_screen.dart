@@ -1,13 +1,15 @@
 // lib/screens/add_activity_screen.dart
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../models/activity.dart';
 import '../services/storage_service.dart';
 import '../main.dart';
+import 'camera_workout_screen.dart';
 import 'food_recommendation_screen.dart';
 
 class AddActivityScreen extends StatefulWidget {
   final VoidCallback? onSaved;
-  const AddActivityScreen({Key? key, this.onSaved}) : super(key: key);
+  const AddActivityScreen({super.key, this.onSaved});
 
   @override
   State<AddActivityScreen> createState() => _AddActivityScreenState();
@@ -64,6 +66,11 @@ class _AddActivityScreenState extends State<AddActivityScreen> {
   late Map<String, dynamic> _selectedSport;
   int _durationMinutes = 45;
   bool _isSaving = false;
+
+  bool get _cameraWorkoutSupported =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
 
   @override
   void initState() {
@@ -124,6 +131,55 @@ class _AddActivityScreenState extends State<AddActivityScreen> {
     );
   }
 
+  Future<void> _startCameraWorkout() async {
+    final result = await Navigator.of(context).push<CameraWorkoutResult>(
+      MaterialPageRoute(builder: (_) => const CameraWorkoutScreen()),
+    );
+    if (!mounted || result == null) return;
+
+    setState(() => _isSaving = true);
+    final durationMinutes = (result.durationSeconds / 60).ceil().clamp(1, 240);
+    final calories = estimateCalories('Squat', durationMinutes);
+    final now = DateTime.now();
+    try {
+      await _storageService.saveActivity(
+        Activity(
+          id: 'act_${now.millisecondsSinceEpoch}',
+          name: 'Squat',
+          focus: 'Latihan di tempat',
+          durationMinutes: durationMinutes,
+          caloriesBurned: calories,
+          date: now,
+          slot: 'Sore',
+          note: '${result.repetitions} repetisi terdeteksi dengan kamera',
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _isSaving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Aktivitas tidak dapat disimpan: $error')),
+      );
+      return;
+    }
+
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (ctx) => FoodRecommendationScreen(
+          caloriesBurned: calories,
+          durationMinutes: durationMinutes,
+          sportName: 'Squat',
+          onBackToHome: () {
+            Navigator.of(ctx).pop();
+            widget.onSaved?.call();
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cal = ((_selectedSport['rate'] as double) * _durationMinutes).round();
@@ -175,9 +231,9 @@ class _AddActivityScreenState extends State<AddActivityScreen> {
                     color: AppColors.primary, size: 22),
               ),
               const SizedBox(width: 10),
-              Column(
+              const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
+                children: [
                   Text('FITTRACK',
                       style: TextStyle(
                           fontSize: 15,
@@ -192,10 +248,10 @@ class _AddActivityScreenState extends State<AddActivityScreen> {
               ),
             ],
           ),
-          actions: [
+          actions: const [
             Padding(
-              padding: const EdgeInsets.only(right: 20),
-              child: const CircleAvatar(
+              padding: EdgeInsets.only(right: 20),
+              child: CircleAvatar(
                 radius: 18,
                 backgroundImage: NetworkImage(
                     'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'),
@@ -225,9 +281,9 @@ class _AddActivityScreenState extends State<AddActivityScreen> {
             const SizedBox(height: 20),
 
             // Section: Pilih Jenis Olahraga
-            Row(
+            const Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: const [
+              children: [
                 Text('Pilih Jenis Olahraga',
                     style: TextStyle(
                         fontSize: 15,
@@ -432,8 +488,8 @@ class _AddActivityScreenState extends State<AddActivityScreen> {
                             ),
                           ),
                           const SizedBox(height: 4),
-                          Row(
-                            children: const [
+                          const Row(
+                            children: [
                               Icon(Icons.circle,
                                   color: Color(0xFF65A30D), size: 7),
                               SizedBox(width: 6),
@@ -579,6 +635,34 @@ class _AddActivityScreenState extends State<AddActivityScreen> {
               ),
             ),
             const SizedBox(height: 24),
+
+            SizedBox(
+              width: double.infinity,
+              height: 54,
+              child: OutlinedButton.icon(
+                onPressed: _cameraWorkoutSupported && !_isSaving
+                    ? _startCameraWorkout
+                    : null,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  side: const BorderSide(color: AppColors.primary),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  textStyle: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                icon: const Icon(Icons.camera_alt_rounded, size: 20),
+                label: Text(
+                  _cameraWorkoutSupported
+                      ? 'Mulai latihan di tempat dengan kamera'
+                      : 'Deteksi kamera tersedia di Android/iOS',
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
 
             // Tombol Simpan Aktivitas & Batal
             SizedBox(

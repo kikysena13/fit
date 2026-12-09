@@ -9,8 +9,7 @@ import 'food_recommendation_screen.dart';
 class HistoryScreen extends StatefulWidget {
   final ValueListenable<int> refreshNotifier;
 
-  const HistoryScreen({Key? key, required this.refreshNotifier})
-      : super(key: key);
+  const HistoryScreen({super.key, required this.refreshNotifier});
 
   @override
   State<HistoryScreen> createState() => _HistoryScreenState();
@@ -239,7 +238,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             _activities.isEmpty
                                 ? 'Belum Ada Aktivitas'
                                 : 'Tidak Ada Aktivitas',
-                            style: TextStyle(
+                            style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
                                 color: AppColors.textPrimary),
@@ -249,7 +248,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             _activities.isEmpty
                                 ? 'Aktivitas yang kamu simpan akan muncul di sini.'
                                 : 'Belum ada data yang sesuai dengan pencarianmu.',
-                            style: TextStyle(
+                            style: const TextStyle(
                                 fontSize: 12, color: AppColors.textMuted),
                           ),
                         ],

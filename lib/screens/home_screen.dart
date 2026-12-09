@@ -9,17 +9,15 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback onNavigateToAdd;
   final VoidCallback onNavigateToHistory;
   final VoidCallback onNavigateToSaved;
-  final VoidCallback onLogout;
   final ValueListenable<int> refreshNotifier;
 
   const HomeScreen({
-    Key? key,
+    super.key,
     required this.onNavigateToAdd,
     required this.onNavigateToHistory,
     required this.onNavigateToSaved,
-    required this.onLogout,
     required this.refreshNotifier,
-  }) : super(key: key);
+  });
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -28,7 +26,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final StorageService _storageService = StorageService();
   List<Activity> _activities = [];
-  Map<String, String>? _currentUser;
   bool _isLoading = true;
 
   @override
@@ -56,12 +53,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Future<void> _loadData() async {
     if (!mounted) return;
     setState(() => _isLoading = true);
-    final user = await _storageService.getCurrentUser();
     final activities = await _storageService.getActivities();
 
     if (!mounted) return;
     setState(() {
-      _currentUser = user;
       _activities = activities;
       _isLoading = false;
     });
@@ -82,7 +77,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         _activities.fold(0, (sum, a) => sum + a.durationMinutes);
     final totalCalories =
         _activities.fold(0.0, (sum, a) => sum + a.caloriesBurned).round();
-    final userName = _currentUser?['name'] ?? 'Tasya';
+    const userName = 'Pengguna';
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -113,9 +108,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     color: AppColors.primary, size: 22),
               ),
               const SizedBox(width: 10),
-              Column(
+              const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
+                children: [
                   Text(
                     'FITTRACK',
                     style: TextStyle(
@@ -159,29 +154,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 ),
               ),
             ),
-            // Tombol Logout
-            Container(
-              margin: const EdgeInsets.only(right: 12),
-              child: Tooltip(
-                message: 'Keluar',
-                child: InkWell(
-                  onTap: () => _confirmLogout(context),
-                  borderRadius: BorderRadius.circular(20),
-                  child: Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFDECEE),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: const Color(0xFFFFCDD2)),
-                    ),
-                    child: const Icon(Icons.logout_rounded,
-                        color: AppColors.accentCoral, size: 20),
-                  ),
-                ),
-              ),
-            ),
-            // Avatar Profil Tasya
+            // Menu profil dan lokasi penyimpanan
             Padding(
               padding: const EdgeInsets.only(right: 20),
               child: InkWell(
@@ -332,9 +305,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
+              const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
+                children: [
                   Text(
                     'AKTIVITAS FISIK & KALORI',
                     style: TextStyle(
@@ -393,9 +366,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     strokeCap: StrokeCap.round,
                   ),
                 ),
-                Column(
+                const Column(
                   mainAxisSize: MainAxisSize.min,
-                  children: const [
+                  children: [
                     Text(
                       '65%',
                       style: TextStyle(
@@ -429,8 +402,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
             ),
-            child: Row(
-              children: const [
+            child: const Row(
+              children: [
                 Icon(Icons.bolt_rounded, color: AppColors.secondary, size: 18),
                 SizedBox(width: 8),
                 Expanded(
@@ -667,10 +640,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 color: Color(0xFF264005), size: 22),
           ),
           const SizedBox(width: 14),
-          Expanded(
+          const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
+              children: [
                 Text(
                   'Streak 5 Hari Terus Aktif!',
                   style: TextStyle(
@@ -698,67 +671,82 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final recent = _activities.take(3).toList();
 
     // Icon & warna per jenis olahraga
-    IconData _iconFor(String name) {
+    IconData iconFor(String name) {
       final n = name.toLowerCase();
       if (n.contains('lari')) return Icons.directions_run_rounded;
-      if (n.contains('sepeda') || n.contains('bersepeda'))
+      if (n.contains('sepeda') || n.contains('bersepeda')) {
         return Icons.directions_bike_rounded;
-      if (n.contains('yoga') || n.contains('peregangan'))
+      }
+      if (n.contains('yoga') || n.contains('peregangan')) {
         return Icons.self_improvement_rounded;
-      if (n.contains('gym') || n.contains('beban') || n.contains('angkat'))
+      }
+      if (n.contains('gym') || n.contains('beban') || n.contains('angkat')) {
         return Icons.fitness_center_rounded;
+      }
       if (n.contains('renang')) return Icons.pool_rounded;
       if (n.contains('basket')) return Icons.sports_basketball_rounded;
-      if (n.contains('badminton') || n.contains('bulu'))
+      if (n.contains('badminton') || n.contains('bulu')) {
         return Icons.sports_tennis_rounded;
-      if (n.contains('futsal') || n.contains('sepak bola'))
+      }
+      if (n.contains('futsal') || n.contains('sepak bola')) {
         return Icons.sports_soccer_rounded;
+      }
       if (n.contains('hiit') || n.contains('kardio')) return Icons.bolt_rounded;
       if (n.contains('jalan')) return Icons.directions_walk_rounded;
-      if (n.contains('senam') || n.contains('aerobik'))
+      if (n.contains('senam') || n.contains('aerobik')) {
         return Icons.accessibility_new_rounded;
+      }
       return Icons.sports_rounded;
     }
 
-    Color _bgFor(String name) {
+    Color bgFor(String name) {
       final n = name.toLowerCase();
       if (n.contains('lari')) return AppColors.secondary;
-      if (n.contains('sepeda') || n.contains('bersepeda'))
+      if (n.contains('sepeda') || n.contains('bersepeda')) {
         return const Color(0xFFDFF6F9);
-      if (n.contains('yoga') || n.contains('peregangan'))
+      }
+      if (n.contains('yoga') || n.contains('peregangan')) {
         return const Color(0xFFFDECEE);
-      if (n.contains('gym') || n.contains('beban'))
+      }
+      if (n.contains('gym') || n.contains('beban')) {
         return const Color(0xFFEDE9FE);
+      }
       if (n.contains('renang')) return const Color(0xFFE0F2FE);
       if (n.contains('basket')) return const Color(0xFFFFF7ED);
-      if (n.contains('hiit') || n.contains('kardio'))
+      if (n.contains('hiit') || n.contains('kardio')) {
         return const Color(0xFFFEF9C3);
+      }
       return const Color(0xFFF1F4FB);
     }
 
-    Color _iconColorFor(String name) {
+    Color iconColorFor(String name) {
       final n = name.toLowerCase();
       if (n.contains('lari')) return const Color(0xFF264005);
-      if (n.contains('sepeda') || n.contains('bersepeda'))
+      if (n.contains('sepeda') || n.contains('bersepeda')) {
         return const Color(0xFF0284C7);
-      if (n.contains('yoga') || n.contains('peregangan'))
+      }
+      if (n.contains('yoga') || n.contains('peregangan')) {
         return const Color(0xFFE11D48);
-      if (n.contains('gym') || n.contains('beban'))
+      }
+      if (n.contains('gym') || n.contains('beban')) {
         return const Color(0xFF7C3AED);
+      }
       if (n.contains('renang')) return const Color(0xFF0369A1);
       if (n.contains('basket')) return const Color(0xFFEA580C);
-      if (n.contains('hiit') || n.contains('kardio'))
+      if (n.contains('hiit') || n.contains('kardio')) {
         return const Color(0xFFCA8A04);
+      }
       return AppColors.primary;
     }
 
-    String _formatDate(DateTime date) {
+    String formatDate(DateTime date) {
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
       final d = DateTime(date.year, date.month, date.day);
       final diff = today.difference(d).inDays;
-      if (diff == 0)
+      if (diff == 0) {
         return 'Hari ini${date.hour > 0 ? ", ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')} WIB" : ""}';
+      }
       if (diff == 1) return 'Kemarin';
       return '${date.day}/${date.month}/${date.year}';
     }
@@ -802,11 +790,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           )
         else
           ...recent.map((activity) {
-            final bg = _bgFor(activity.name);
-            final iconColor = _iconColorFor(activity.name);
-            final icon = _iconFor(activity.name);
+            final bg = bgFor(activity.name);
+            final iconColor = iconColorFor(activity.name);
+            final icon = iconFor(activity.name);
             final cal = activity.caloriesBurned.round();
-            final dateStr = _formatDate(activity.date);
+            final dateStr = formatDate(activity.date);
             final slotStr = activity.slot != null ? ' • ${activity.slot}' : '';
 
             return Container(
@@ -874,98 +862,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  void _confirmLogout(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFDECEE),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.logout_rounded,
-                    color: AppColors.accentCoral, size: 28),
-              ),
-              const SizedBox(height: 14),
-              const Text(
-                'Keluar dari Sesi?',
-                style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF151828)),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Kamu perlu login kembali untuk melanjutkan.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-              ),
-              const SizedBox(height: 22),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.pop(ctx),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.textSecondary,
-                        side: const BorderSide(color: AppColors.cardBorder),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16)),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                      ),
-                      child: const Text('Batal',
-                          style: TextStyle(fontWeight: FontWeight.w700)),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        widget.onLogout();
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.accentCoral,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16)),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                      ),
-                      child: const Text('Keluar',
-                          style: TextStyle(fontWeight: FontWeight.w800)),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   void _showUserMenu(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -992,12 +888,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 ),
               ),
               const SizedBox(height: 10),
-              const Text('Tasya',
+              const Text('Pengguna',
                   style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                       color: Color(0xFF151828))),
-              const Text('Status: Aktif & Prima ✨',
+              const Text('Catatan kebugaran tersimpan di perangkat',
                   style:
                       TextStyle(fontSize: 13, color: AppColors.textSecondary)),
               const SizedBox(height: 20),
@@ -1012,17 +908,40 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   widget.onNavigateToHistory();
                 },
               ),
-              ListTile(
-                leading:
-                    const Icon(Icons.logout_rounded, color: Colors.redAccent),
-                title: const Text('Keluar dari Sesi',
-                    style: TextStyle(
-                        fontWeight: FontWeight.w700, color: Colors.redAccent)),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  widget.onLogout();
-                },
-              ),
+              if (defaultTargetPlatform == TargetPlatform.android)
+                ListTile(
+                  leading: const Icon(Icons.folder_open_rounded,
+                      color: AppColors.primary),
+                  title: const Text('Pilih Folder Penyimpanan',
+                      style: TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle:
+                      const Text('Pilih folder bersama untuk menyimpan data'),
+                  onTap: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    Navigator.pop(ctx);
+                    try {
+                      final selected =
+                          await _storageService.selectPersistentFolder();
+                      if (!mounted) return;
+                      if (selected) {
+                        await _loadData();
+                        messenger.showSnackBar(
+                          const SnackBar(
+                            content:
+                                Text('Folder penyimpanan berhasil dipilih.'),
+                          ),
+                        );
+                      }
+                    } catch (error) {
+                      if (!mounted) return;
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text('Gagal memilih folder: $error'),
+                        ),
+                      );
+                    }
+                  },
+                ),
             ],
           ),
         ),

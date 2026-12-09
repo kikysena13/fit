@@ -10,12 +10,12 @@ class FoodRecommendationScreen extends StatefulWidget {
   final VoidCallback? onBackToHome;
 
   const FoodRecommendationScreen({
-    Key? key,
+    super.key,
     this.caloriesBurned = 360,
     this.durationMinutes = 45,
     this.sportName = 'Lari',
     this.onBackToHome,
-  }) : super(key: key);
+  });
 
   @override
   State<FoodRecommendationScreen> createState() =>
@@ -142,10 +142,10 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
               ),
             ],
           ),
-          actions: [
+          actions: const [
             Padding(
-              padding: const EdgeInsets.only(right: 20),
-              child: const CircleAvatar(
+              padding: EdgeInsets.only(right: 20),
+              child: CircleAvatar(
                 radius: 18,
                 backgroundImage: NetworkImage(
                     'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'),
@@ -176,11 +176,11 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  const Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Row(
-                        children: const [
+                        children: [
                           Icon(Icons.campaign_rounded,
                               color: AppColors.primary, size: 16),
                           SizedBox(width: 6),
@@ -194,7 +194,7 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
                           ),
                         ],
                       ),
-                      const Text('✦',
+                      Text('✦',
                           style: TextStyle(
                               fontSize: 22, color: Color(0xFF8B75F8))),
                     ],
@@ -229,8 +229,8 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
             const SizedBox(height: 22),
 
             // Section Rekomendasi Menu
-            Row(
-              children: const [
+            const Row(
+              children: [
                 Icon(Icons.circle, color: AppColors.primary, size: 7),
                 SizedBox(width: 8),
                 Text(

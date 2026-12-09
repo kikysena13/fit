@@ -3,8 +3,7 @@ import '../main.dart';
 import '../services/storage_service.dart';
 
 class ProfileScreen extends StatefulWidget {
-  final VoidCallback? onLogout;
-  const ProfileScreen({Key? key, this.onLogout}) : super(key: key);
+  const ProfileScreen({super.key});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -12,8 +11,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   final StorageService _storageService = StorageService();
-  String _displayName = 'Pengguna';
-  String _username = '';
+  final String _displayName = 'Pengguna';
   int _totalActivities = 0;
   int _totalMinutes = 0;
   bool _isLoading = true;
@@ -25,15 +23,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _loadProfile() async {
-    final user = await _storageService.getCurrentUser();
     final activities = await _storageService.getActivities();
     final minutes =
         activities.fold<int>(0, (sum, a) => sum + a.durationMinutes);
 
     if (mounted) {
       setState(() {
-        _displayName = user?['name'] ?? 'Pengguna';
-        _username = user?['username'] ?? '';
         _totalActivities = activities.length;
         _totalMinutes = minutes;
         _isLoading = false;
@@ -73,7 +68,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             shape: BoxShape.circle,
                             border: Border.all(
                                 color: AppColors.primary, width: 2.5),
-                            color: AppColors.primary.withOpacity(0.12),
+                            color: AppColors.primary.withValues(alpha: 0.12),
                           ),
                           child: const Icon(
                             Icons.person_rounded,
@@ -91,14 +86,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text(
-                          '@$_username',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: AppColors.secondary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
                         const SizedBox(height: 12),
                         const Text(
                           'Tetap konsisten dan pantau target kebugaran harian.',
@@ -176,7 +163,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           icon: Icons.shield_outlined,
                           title: 'Penyimpanan Lokal',
                           subtitle:
-                              'Data tersimpan terenkripsi pada sesi lokal',
+                              'Pilih folder yang sama lagi setelah instal ulang',
                           accentColor: AppColors.secondary,
                         ),
                         const Divider(color: AppColors.cardBorder, height: 16),
@@ -192,27 +179,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                   const SizedBox(height: 18),
 
-                  // Logout Button
-                  if (widget.onLogout != null)
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: widget.onLogout,
-                        icon: const Icon(Icons.logout_rounded,
-                            size: 18, color: AppColors.error),
-                        label: const Text('Keluar dari Akun',
-                            style: TextStyle(
-                                color: AppColors.error,
-                                fontWeight: FontWeight.bold)),
-                        style: OutlinedButton.styleFrom(
-                          side: BorderSide(
-                              color: AppColors.error.withOpacity(0.5)),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
-                        ),
-                      ),
-                    ),
                   const SizedBox(height: 24),
                 ],
               ),
@@ -253,7 +219,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: accentColor.withOpacity(0.12),
+            color: accentColor.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(icon, color: accentColor, size: 18),

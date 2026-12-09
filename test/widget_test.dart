@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -7,9 +8,13 @@ import 'package:personal_fitness_tracker/services/storage_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+
   test('Riwayat hanya berisi aktivitas yang tersimpan', () async {
     SharedPreferences.setMockInitialValues({});
     final storage = StorageService();
+    await storage.initialize();
 
     expect(await storage.getActivities(), isEmpty);
 
@@ -27,7 +32,7 @@ void main() {
     expect(storedActivities.single.date, activity.date);
   });
 
-  test('Riwayat lama berisi aktivitas hardcode dibersihkan', () async {
+  test('Data lama dimigrasikan dan aktivitas hardcode dibersihkan', () async {
     final oldSampleActivity = Activity(
       id: 'hist_123_0',
       name: 'Lari',
@@ -47,22 +52,25 @@ void main() {
       ],
     });
 
-    final activities = await StorageService().getActivities();
+    final storage = StorageService();
+    await storage.initialize();
+    final activities = await storage.getActivities();
 
     expect(activities, hasLength(1));
     expect(activities.single.id, recordedActivity.id);
     final prefs = await SharedPreferences.getInstance();
-    final storedActivities = prefs.getStringList('ft_act_pengguna_fit');
+    final storedActivities = prefs.getStringList('ft_act_local');
     expect(storedActivities, hasLength(1));
     expect(
       jsonDecode(storedActivities!.single)['id'],
       recordedActivity.id,
     );
+    expect(prefs.containsKey('ft_act_pengguna_fit'), isFalse);
   });
 
   test('Verifikasi rekomendasi nutrisi tanpa emoji', () {
-    final highList = FoodData.highCalorieBurned;
-    final lowList = FoodData.lowCalorieBurned;
+    const highList = FoodData.highCalorieBurned;
+    const lowList = FoodData.lowCalorieBurned;
     expect(highList.isNotEmpty, true);
     expect(lowList.isNotEmpty, true);
     for (final food in [...highList, ...lowList]) {

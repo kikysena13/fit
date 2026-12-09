@@ -3,15 +3,16 @@
 /// Daftar pengali kalori per menit berdasarkan jenis olahraga (Nilai MET standar 70 kg).
 const Map<String, double> _caloriesPerMinute = {
   'Gym / Angkat Beban': 6.0,
-  'Lari': 11.0,
+  'Lari ditempat': 11.0,
   'Sepak Bola / Futsal': 9.0,
   'Badminton': 7.0,
   'Bersepeda': 8.2,
   'Renang': 9.5,
   'Basket': 8.0,
   'HIIT / Kardio Intensif': 12.5,
-  'Yoga & Peregangan': 3.5,
-  'Jalan Santai / Kaki': 4.0,
+  'Squat': 5.5,
+  'Yoga & Perelan Santai / Kgangan': 3.5,
+  'Jaaki': 4.0,
   'Senam / Aerobik': 5.5,
   'Lainnya / Sparring': 6.5,
 };

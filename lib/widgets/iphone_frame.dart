@@ -14,9 +14,9 @@ class IPhoneFrame extends StatefulWidget {
   final Widget child;
 
   const IPhoneFrame({
-    Key? key,
+    super.key,
     required this.child,
-  }) : super(key: key);
+  });
 
   @override
   State<IPhoneFrame> createState() => _IPhoneFrameState();
@@ -56,7 +56,7 @@ class _IPhoneFrameState extends State<IPhoneFrame> {
 
   void _cycleColor() {
     setState(() {
-      final values = IPhoneColor.values;
+      const values = IPhoneColor.values;
       final nextIndex = (values.indexOf(_selectedColor) + 1) % values.length;
       _selectedColor = values[nextIndex];
     });
@@ -124,8 +124,8 @@ class _IPhoneFrameState extends State<IPhoneFrame> {
         final screenHeight = constraints.maxHeight;
         // Target iPhone 16 Pro ratio: 393 x 852
         // Skala frame agar pas vertikal di browser
-        final targetPhoneHeight = 852.0;
-        final targetPhoneWidth = 393.0;
+        const targetPhoneHeight = 852.0;
+        const targetPhoneWidth = 393.0;
 
         // Hitung skala jika tinggi browser terbatas
         final availableHeight = screenHeight - 60; // beri margin
@@ -159,12 +159,12 @@ class _IPhoneFrameState extends State<IPhoneFrame> {
                       borderRadius: BorderRadius.circular(60 * scale),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF00F59B).withOpacity(0.08),
+                          color: const Color(0xFF00F59B).withValues(alpha: 0.08),
                           blurRadius: 100,
                           spreadRadius: 20,
                         ),
                         BoxShadow(
-                          color: const Color(0xFF00E5FF).withOpacity(0.06),
+                          color: const Color(0xFF00E5FF).withValues(alpha: 0.06),
                           blurRadius: 120,
                           spreadRadius: 10,
                         ),
@@ -197,12 +197,12 @@ class _IPhoneFrameState extends State<IPhoneFrame> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF131B30).withOpacity(0.92),
+        color: const Color(0xFF131B30).withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(30),
         border: Border.all(color: const Color(0xFF1C2844)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.4),
+            color: Colors.black.withValues(alpha: 0.4),
             blurRadius: 20,
             offset: const Offset(0, 4),
           ),
@@ -214,11 +214,11 @@ class _IPhoneFrameState extends State<IPhoneFrame> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: const Color(0xFF00F59B).withOpacity(0.15),
+              color: const Color(0xFF00F59B).withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(20),
             ),
-            child: Row(
-              children: const [
+            child: const Row(
+              children: [
                 Icon(Icons.phone_iphone_rounded,
                     color: Color(0xFF00F59B), size: 16),
                 SizedBox(width: 6),
@@ -313,14 +313,14 @@ class _IPhoneFrameState extends State<IPhoneFrame> {
         boxShadow: [
           // Bayangan luar sasis iPhone yang realistis
           BoxShadow(
-            color: Colors.black.withOpacity(0.65),
+            color: Colors.black.withValues(alpha: 0.65),
             blurRadius: 40,
             spreadRadius: 8,
             offset: const Offset(0, 16),
           ),
           // Kilauan chamfered edge luar
           BoxShadow(
-            color: Colors.white.withOpacity(0.12),
+            color: Colors.white.withValues(alpha: 0.12),
             blurRadius: 1,
             spreadRadius: 0.5,
             offset: const Offset(0, -1),
@@ -439,11 +439,11 @@ class _IPhoneFrameState extends State<IPhoneFrame> {
                           width: 135,
                           height: 4.5,
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.65),
+                            color: Colors.white.withValues(alpha: 0.65),
                             borderRadius: BorderRadius.circular(10),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.35),
+                                color: Colors.black.withValues(alpha: 0.35),
                                 blurRadius: 4,
                               ),
                             ],
@@ -517,7 +517,7 @@ class _IPhoneFrameState extends State<IPhoneFrame> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(3.5),
                   border: Border.all(
-                      color: Colors.white.withOpacity(0.8), width: 1.2),
+                      color: Colors.white.withValues(alpha: 0.8), width: 1.2),
                 ),
                 child: Container(
                   decoration: BoxDecoration(
@@ -561,7 +561,7 @@ class _IPhoneFrameState extends State<IPhoneFrame> {
           borderRadius: BorderRadius.circular(22),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.6),
+              color: Colors.black.withValues(alpha: 0.6),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),
@@ -573,8 +573,8 @@ class _IPhoneFrameState extends State<IPhoneFrame> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: const [
+                    const Row(
+                      children: [
                         Icon(Icons.directions_run_rounded,
                             color: Color(0xFF00F59B), size: 16),
                         SizedBox(width: 6),

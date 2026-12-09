@@ -6,8 +6,8 @@ import 'screens/home_screen.dart';
 import 'screens/add_activity_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/bmi_screen.dart';
-import 'screens/auth_screen.dart';
 import 'screens/saved_menus_screen.dart';
+import 'screens/storage_setup_screen.dart';
 import 'services/storage_service.dart';
 import 'widgets/iphone_frame.dart';
 
@@ -41,7 +41,7 @@ class AppColors {
 }
 
 class PersonalFitnessTrackerApp extends StatelessWidget {
-  const PersonalFitnessTrackerApp({Key? key}) : super(key: key);
+  const PersonalFitnessTrackerApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +101,7 @@ class PersonalFitnessTrackerApp extends StatelessWidget {
 }
 
 class RootSessionGate extends StatefulWidget {
-  const RootSessionGate({Key? key}) : super(key: key);
+  const RootSessionGate({super.key});
 
   @override
   State<RootSessionGate> createState() => _RootSessionGateState();
@@ -110,20 +110,54 @@ class RootSessionGate extends StatefulWidget {
 class _RootSessionGateState extends State<RootSessionGate> {
   final StorageService _storageService = StorageService();
   bool _isLoading = true;
-  bool _isLoggedIn = false;
+  bool _needsFolderSelection = false;
+  String? _storageError;
 
   @override
   void initState() {
     super.initState();
-    _initDefaultSession();
+    _initializeStorage();
   }
 
-  Future<void> _initDefaultSession() async {
-    final user = await _storageService.getCurrentUser();
+  Future<void> _initializeStorage() async {
+    try {
+      final ready = await _storageService.initialize();
+      if (!mounted) return;
+      setState(() {
+        _needsFolderSelection = !ready;
+        _storageError = null;
+        _isLoading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _needsFolderSelection = true;
+        _storageError = 'Tidak dapat membuka folder penyimpanan: $error';
+        _isLoading = false;
+      });
+    }
+  }
+
+  Future<void> _selectFolder() async {
     setState(() {
-      _isLoggedIn = user != null;
-      _isLoading = false;
+      _isLoading = true;
+      _storageError = null;
     });
+    try {
+      final selected = await _storageService.selectPersistentFolder();
+      if (!mounted) return;
+      setState(() {
+        _needsFolderSelection = !selected;
+        _isLoading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _needsFolderSelection = true;
+        _storageError = 'Gagal membuka penyimpanan: $error';
+        _isLoading = false;
+      });
+    }
   }
 
   @override
@@ -137,27 +171,19 @@ class _RootSessionGateState extends State<RootSessionGate> {
       );
     }
 
-    if (!_isLoggedIn) {
-      return AuthScreen(
-        onLoginSuccess: () {
-          setState(() => _isLoggedIn = true);
-        },
+    if (_needsFolderSelection) {
+      return StorageSetupScreen(
+        errorMessage: _storageError,
+        onSelectFolder: _selectFolder,
       );
     }
 
-    return MainNavigationScreen(
-      onLogout: () async {
-        await _storageService.logout();
-        setState(() => _isLoggedIn = false);
-      },
-    );
+    return const MainNavigationScreen();
   }
 }
 
 class MainNavigationScreen extends StatefulWidget {
-  final VoidCallback onLogout;
-  const MainNavigationScreen({Key? key, required this.onLogout})
-      : super(key: key);
+  const MainNavigationScreen({super.key});
 
   @override
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();
@@ -204,7 +230,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         onNavigateToAdd: () => setState(() => _currentIndex = 1),
         onNavigateToHistory: _goToHistory,
         onNavigateToSaved: _goToSaved,
-        onLogout: widget.onLogout,
         refreshNotifier: _homeRefreshNotifier,
       ),
       AddActivityScreen(

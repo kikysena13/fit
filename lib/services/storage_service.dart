@@ -1,112 +1,180 @@
-// lib/services/storage_service.dart
 import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/activity.dart';
 
 class StorageService {
-  static const String _sessionUserKey = 'ft_active_username';
-  static const String _sessionNameKey = 'ft_active_fullname';
-  static const String _accountsKey = 'ft_registered_accounts';
+  static const MethodChannel _storageChannel =
+      MethodChannel('personal_fitness_tracker/shared_storage');
+  static const String _activitiesKey = 'ft_act_local';
+  static const String _favoritesKey = 'ft_fav_local';
+  static const String _savedMenusKey = 'ft_saved_menus_local';
+  static bool _sharedFolderEnabled = false;
 
-  // -------------------------------------------------------------
-  // AUTH & USER SESSION
-  // -------------------------------------------------------------
-
-  Future<Map<String, String>?> getCurrentUser() async {
+  Future<bool> initialize() async {
     final prefs = await SharedPreferences.getInstance();
-    final username = prefs.getString(_sessionUserKey);
-    final name = prefs.getString(_sessionNameKey);
-    if (username == null || username.isEmpty) return null;
-    return {'username': username, 'name': name ?? username};
-  }
-
-  Future<void> setCurrentUser(String username, String name) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_sessionUserKey, username);
-    await prefs.setString(_sessionNameKey, name);
-  }
-
-  Future<void> logout() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_sessionUserKey);
-    await prefs.remove(_sessionNameKey);
-  }
-
-  Future<List<Map<String, String>>> getAccounts() async {
-    final prefs = await SharedPreferences.getInstance();
-    final jsonStr = prefs.getString(_accountsKey);
-    if (jsonStr == null) {
-      return [];
-    }
-    final List<dynamic> decoded = jsonDecode(jsonStr);
-    return decoded.map((e) => Map<String, String>.from(e as Map)).toList();
-  }
-
-  Future<bool> registerAccount(
-      String name, String username, String password) async {
-    final prefs = await SharedPreferences.getInstance();
-    final accounts = await getAccounts();
-    final cleanUsername =
-        username.trim().toLowerCase().replaceAll(RegExp(r'\s+'), '_');
-
-    if (accounts.any((a) => a['username'] == cleanUsername)) {
-      return false; // Already exists
+    if (defaultTargetPlatform != TargetPlatform.android) {
+      await _migrateLegacyData(prefs);
+      await _removeLegacyAuthData(prefs);
+      return true;
     }
 
-    accounts.add(
-        {'username': cleanUsername, 'name': name.trim(), 'password': password});
-    await prefs.setString(_accountsKey, jsonEncode(accounts));
+    final hasFolder =
+        await _storageChannel.invokeMethod<bool>('hasSelectedFolder') ?? false;
+    if (!hasFolder) return false;
 
-    // Ketentuan: Akun baru yang mendaftar TIDAK memunculkan histori sama sekali (kosong)
-    await prefs.setStringList('ft_act_$cleanUsername', <String>[]);
-    await setCurrentUser(cleanUsername, name.trim());
+    _sharedFolderEnabled = true;
+    try {
+      await _restoreOrInitializeSharedFolder(prefs);
+    } catch (_) {
+      _sharedFolderEnabled = false;
+      rethrow;
+    }
     return true;
   }
 
-  Future<bool> loginAccount(String identifier, String password) async {
-    final accounts = await getAccounts();
-    final cleanId =
-        identifier.trim().toLowerCase().replaceAll(RegExp(r'\s+'), '_');
+  Future<bool> selectPersistentFolder() async {
+    if (defaultTargetPlatform != TargetPlatform.android) {
+      throw UnsupportedError(
+          'Folder bersama hanya didukung pada perangkat Android.');
+    }
 
-    final found = accounts.firstWhere(
-      (a) =>
-          a['username'] == cleanId ||
-          (a['name'] ?? '').toLowerCase() == identifier.trim().toLowerCase(),
-      orElse: () => {},
+    final selected =
+        await _storageChannel.invokeMethod<bool>('pickFolder') ?? false;
+    if (!selected) return false;
+
+    final prefs = await SharedPreferences.getInstance();
+    _sharedFolderEnabled = true;
+    try {
+      await _restoreOrInitializeSharedFolder(prefs);
+    } catch (_) {
+      _sharedFolderEnabled = false;
+      rethrow;
+    }
+    return true;
+  }
+
+  Future<void> _restoreOrInitializeSharedFolder(SharedPreferences prefs) async {
+    await _migrateLegacyData(prefs);
+    final savedData = await _storageChannel.invokeMethod<String>('readData');
+    if (savedData == null) {
+      await _writeBackup(prefs);
+    } else {
+      await _restoreBackup(prefs, savedData);
+    }
+    await _removeLegacyAuthData(prefs);
+  }
+
+  Future<void> _migrateLegacyData(SharedPreferences prefs) async {
+    final keys = prefs.getKeys();
+    if (!keys.contains(_activitiesKey)) {
+      final activities = <String, String>{};
+      for (final key in keys.where((key) => key.startsWith('ft_act_'))) {
+        for (final encoded in prefs.getStringList(key) ?? const <String>[]) {
+          final activity = jsonDecode(encoded) as Map<String, dynamic>;
+          final id = activity['id']?.toString();
+          if (id != null && !RegExp(r'^hist_\d+_\d+$').hasMatch(id)) {
+            activities.putIfAbsent(id, () => jsonEncode(activity));
+          }
+        }
+      }
+      await prefs.setStringList(_activitiesKey, activities.values.toList());
+    }
+
+    if (!keys.contains(_favoritesKey)) {
+      final favorites = <String>{};
+      for (final key in keys.where((key) => key.startsWith('ft_fav_'))) {
+        favorites.addAll(prefs.getStringList(key) ?? const <String>[]);
+      }
+      if (favorites.isNotEmpty) {
+        await prefs.setStringList(_favoritesKey, favorites.toList());
+      }
+    }
+
+    if (!keys.contains(_savedMenusKey)) {
+      final menus = <String, String>{};
+      for (final key
+          in keys.where((key) => key.startsWith('ft_saved_menus_'))) {
+        for (final encoded in prefs.getStringList(key) ?? const <String>[]) {
+          final menu = jsonDecode(encoded) as Map<String, dynamic>;
+          final id = menu['id']?.toString();
+          if (id != null) menus.putIfAbsent(id, () => jsonEncode(menu));
+        }
+      }
+      await prefs.setStringList(_savedMenusKey, menus.values.toList());
+    }
+  }
+
+  Future<void> _removeLegacyAuthData(SharedPreferences prefs) async {
+    for (final key in prefs.getKeys().toList()) {
+      if (key == 'ft_registered_accounts' ||
+          key == 'ft_active_username' ||
+          key == 'ft_active_fullname' ||
+          (key.startsWith('ft_act_') && key != _activitiesKey) ||
+          (key.startsWith('ft_fav_') && key != _favoritesKey) ||
+          (key.startsWith('ft_saved_menus_') && key != _savedMenusKey)) {
+        await prefs.remove(key);
+      }
+    }
+  }
+
+  Future<void> _writeBackup(SharedPreferences prefs) async {
+    final activities = (prefs.getStringList(_activitiesKey) ?? const <String>[])
+        .map((item) => jsonDecode(item))
+        .toList();
+    final menus = (prefs.getStringList(_savedMenusKey) ?? const <String>[])
+        .map((item) => jsonDecode(item))
+        .toList();
+    final backup = jsonEncode({
+      'version': 1,
+      'activities': activities,
+      'favoriteFoods': prefs.getStringList(_favoritesKey) ?? <String>[],
+      'savedMenus': menus,
+    });
+    await _storageChannel.invokeMethod<void>('writeData', backup);
+  }
+
+  Future<void> _restoreBackup(SharedPreferences prefs, String savedData) async {
+    final decoded = jsonDecode(savedData);
+    if (decoded is! Map<String, dynamic> || decoded['version'] != 1) {
+      throw const FormatException('Format berkas penyimpanan tidak dikenal.');
+    }
+
+    final rawActivities = decoded['activities'];
+    final rawFavorites = decoded['favoriteFoods'];
+    final rawMenus = decoded['savedMenus'];
+    if (rawActivities is! List ||
+        rawFavorites is! List ||
+        rawMenus is! List ||
+        rawActivities.any((item) => item is! Map) ||
+        rawFavorites.any((item) => item is! String) ||
+        rawMenus.any((item) => item is! Map)) {
+      throw const FormatException('Isi berkas penyimpanan tidak valid.');
+    }
+
+    await prefs.setStringList(
+      _activitiesKey,
+      rawActivities.map((item) => jsonEncode(item)).toList(),
     );
-
-    if (found.isEmpty) {
-      // Akun belum terdaftar, harus daftar terlebih dahulu
-      return false;
-    }
-
-    if (found['password'] != null &&
-        found['password'] != password &&
-        password.isNotEmpty) {
-      return false; // Wrong password
-    }
-
-    await setCurrentUser(found['username']!, found['name']!);
-    return true;
+    await prefs.setStringList(_favoritesKey, rawFavorites.cast<String>());
+    await prefs.setStringList(
+      _savedMenusKey,
+      rawMenus.map((item) => jsonEncode(item)).toList(),
+    );
   }
 
-  // -------------------------------------------------------------
-  // ACTIVITIES PER USER
-  // -------------------------------------------------------------
-
-  String _getUserKey(String? username) {
-    final u = username ?? 'pengguna_fit';
-    return 'ft_act_$u';
+  Future<void> _persistIfEnabled() async {
+    if (_sharedFolderEnabled) {
+      await _writeBackup(await SharedPreferences.getInstance());
+    }
   }
 
   Future<List<Activity>> getActivities() async {
     final prefs = await SharedPreferences.getInstance();
-    final user = await getCurrentUser();
-    final username = user?['username'] ?? 'pengguna_fit';
-    final key = _getUserKey(username);
-
-    final List<String>? jsonList = prefs.getStringList(key);
-
+    final jsonList = prefs.getStringList(_activitiesKey);
     if (jsonList == null) return [];
 
     final activities = jsonList
@@ -119,19 +187,14 @@ class StorageService {
     if (activities.length != jsonList.length) {
       await saveActivities(activities);
     }
-
     return activities;
   }
 
   Future<void> saveActivities(List<Activity> activities) async {
     final prefs = await SharedPreferences.getInstance();
-    final user = await getCurrentUser();
-    final username = user?['username'] ?? 'pengguna_fit';
-    final key = _getUserKey(username);
-
-    final List<String> jsonList =
-        activities.map((a) => jsonEncode(a.toJson())).toList();
-    await prefs.setStringList(key, jsonList);
+    final jsonList = activities.map((a) => jsonEncode(a.toJson())).toList();
+    await prefs.setStringList(_activitiesKey, jsonList);
+    await _persistIfEnabled();
   }
 
   Future<void> addActivity(Activity activity) async {
@@ -144,82 +207,62 @@ class StorageService {
 
   Future<void> deleteActivity(String id) async {
     final activities = await getActivities();
-    activities.removeWhere((a) => a.id == id);
+    activities.removeWhere((activity) => activity.id == id);
     await saveActivities(activities);
   }
 
-  // -------------------------------------------------------------
-  // FAVORITE FOODS
-  // -------------------------------------------------------------
-
   Future<List<String>> getFavoriteFoods() async {
     final prefs = await SharedPreferences.getInstance();
-    final user = await getCurrentUser();
-    final username = user?['username'] ?? 'pengguna_fit';
-    return prefs.getStringList('ft_fav_$username') ?? ['food_1', 'food_6'];
+    return prefs.getStringList(_favoritesKey) ?? ['food_1', 'food_6'];
   }
 
   Future<void> toggleFavoriteFood(String foodId) async {
     final prefs = await SharedPreferences.getInstance();
-    final user = await getCurrentUser();
-    final username = user?['username'] ?? 'pengguna_fit';
-    final list = await getFavoriteFoods();
-    if (list.contains(foodId)) {
-      list.remove(foodId);
+    final favorites = await getFavoriteFoods();
+    if (favorites.contains(foodId)) {
+      favorites.remove(foodId);
     } else {
-      list.add(foodId);
+      favorites.add(foodId);
     }
-    await prefs.setStringList('ft_fav_$username', list);
+    await prefs.setStringList(_favoritesKey, favorites);
+    await _persistIfEnabled();
   }
-
-  // -------------------------------------------------------------
-  // SAVED FOOD MENUS (full item data)
-  // -------------------------------------------------------------
 
   Future<List<Map<String, dynamic>>> getSavedMenus() async {
     final prefs = await SharedPreferences.getInstance();
-    final user = await getCurrentUser();
-    final username = user?['username'] ?? 'pengguna_fit';
-    final jsonList = prefs.getStringList('ft_saved_menus_$username') ?? [];
+    final jsonList = prefs.getStringList(_savedMenusKey) ?? [];
     return jsonList
-        .map((s) => Map<String, dynamic>.from(jsonDecode(s) as Map))
+        .map((item) => Map<String, dynamic>.from(jsonDecode(item) as Map))
         .toList();
   }
 
   Future<void> saveFoodMenu(Map<String, dynamic> food) async {
     final prefs = await SharedPreferences.getInstance();
-    final user = await getCurrentUser();
-    final username = user?['username'] ?? 'pengguna_fit';
-    final key = 'ft_saved_menus_$username';
-    final existing = prefs.getStringList(key) ?? [];
-
-    // Cegah duplikasi berdasarkan id
-    final existingMaps = existing
-        .map((s) => Map<String, dynamic>.from(jsonDecode(s) as Map))
+    final existing = prefs.getStringList(_savedMenusKey) ?? [];
+    final existingMenus = existing
+        .map((item) => Map<String, dynamic>.from(jsonDecode(item) as Map))
         .toList();
-    if (existingMaps.any((m) => m['id'] == food['id'])) return;
+    if (existingMenus.any((menu) => menu['id'] == food['id'])) return;
 
     existing.insert(0, jsonEncode(food));
-    await prefs.setStringList(key, existing);
+    await prefs.setStringList(_savedMenusKey, existing);
+    await _persistIfEnabled();
   }
 
   Future<void> deleteSavedMenu(String foodId) async {
     final prefs = await SharedPreferences.getInstance();
-    final user = await getCurrentUser();
-    final username = user?['username'] ?? 'pengguna_fit';
-    final key = 'ft_saved_menus_$username';
-    final existing = prefs.getStringList(key) ?? [];
-    final updated = existing.where((s) {
-      final m = Map<String, dynamic>.from(jsonDecode(s) as Map);
-      return m['id'] != foodId;
+    final existing = prefs.getStringList(_savedMenusKey) ?? [];
+    final updated = existing.where((item) {
+      final menu = Map<String, dynamic>.from(jsonDecode(item) as Map);
+      return menu['id'] != foodId;
     }).toList();
-    await prefs.setStringList(key, updated);
+    await prefs.setStringList(_savedMenusKey, updated);
+    await _persistIfEnabled();
   }
 
   Future<void> clearSavedMenus() async {
     final prefs = await SharedPreferences.getInstance();
-    final user = await getCurrentUser();
-    final username = user?['username'] ?? 'pengguna_fit';
-    await prefs.remove('ft_saved_menus_$username');
+    await prefs.remove(_savedMenusKey);
+    await _persistIfEnabled();
   }
 }

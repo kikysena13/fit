@@ -7,7 +7,7 @@ Aplikasi pencatat aktivitas kebugaran pribadi berbasis Android untuk melacak kon
 - **Bahasa Pemrograman:** Dart
 - **Framework:** Flutter
 - **Target Platform:** Android (Pengembangan & _Preview_ menggunakan Google Chrome)
-- **Penyimpanan Data:** `shared_preferences` (Local Storage offline)
+- **Penyimpanan Data:** Folder bersama Android (JSON) dan `shared_preferences` (cache lokal)
 - **Version Control:** Git & GitHub
 
 ## 👥 Susunan Tim & Pembagian Tugas
@@ -28,7 +28,8 @@ Pengembangan dilakukan secara _remote_ dengan pembagian file yang terisolasi unt
 2. **Pencatatan Aktivitas & Kalkulator Kalori:** Form input jenis olahraga (dropdown) dan durasi (menit), dilengkapi logika penghitungan otomatis berdasarkan jenis aktivitas.
 3. **Saran Makanan Pasca-Olahraga:** Menampilkan rekomendasi asupan (tinggi protein/karbohidrat untuk > 300 kkal, hidrasi ringan untuk < 300 kkal) dalam bentuk _Card_ setelah olahraga disimpan.
 4. **Kalkulator BMI:** Halaman penghitung indeks massa tubuh berdasarkan berat (kg) dan tinggi badan (cm) beserta status kategorinya.
-5. **Data Persistence:** Penyimpanan data riwayat aktivitas secara lokal di memori perangkat menggunakan package `shared_preferences`.
+5. **Akses Tanpa Login:** Aplikasi langsung terbuka tanpa pendaftaran atau login.
+6. **Data Persistence:** Data disimpan ke `fittrack_data.json` pada folder bersama yang dipilih pengguna. Setelah instal ulang, pilih folder yang sama untuk memulihkan data. Data pada folder bersama tidak ikut terhapus saat aplikasi di-uninstall.
 
 ## 🚀 Panduan Git & Alur Kerja Kelompok
 

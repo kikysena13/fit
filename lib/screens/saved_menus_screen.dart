@@ -4,7 +4,7 @@ import '../main.dart';
 import '../services/storage_service.dart';
 
 class SavedMenusScreen extends StatefulWidget {
-  const SavedMenusScreen({Key? key}) : super(key: key);
+  const SavedMenusScreen({super.key});
 
   @override
   State<SavedMenusScreen> createState() => _SavedMenusScreenState();
@@ -105,9 +105,9 @@ class _SavedMenusScreenState extends State<SavedMenusScreen> {
                     color: AppColors.primary, size: 22),
               ),
               const SizedBox(width: 10),
-              Column(
+              const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
+                children: [
                   Text(
                     'FITTRACK',
                     style: TextStyle(

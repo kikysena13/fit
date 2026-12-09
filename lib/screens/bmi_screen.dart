@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../main.dart';
 
 class BmiScreen extends StatefulWidget {
-  const BmiScreen({Key? key}) : super(key: key);
+  const BmiScreen({super.key});
 
   @override
   State<BmiScreen> createState() => _BmiScreenState();
@@ -98,9 +98,9 @@ class _BmiScreenState extends State<BmiScreen> {
                     color: AppColors.primary, size: 22),
               ),
               const SizedBox(width: 10),
-              Column(
+              const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
+                children: [
                   Text('FITTRACK',
                       style: TextStyle(
                           fontSize: 15,
@@ -115,10 +115,10 @@ class _BmiScreenState extends State<BmiScreen> {
               ),
             ],
           ),
-          actions: [
+          actions: const [
             Padding(
-              padding: const EdgeInsets.only(right: 20),
-              child: const CircleAvatar(
+              padding: EdgeInsets.only(right: 20),
+              child: CircleAvatar(
                 radius: 18,
                 backgroundImage: NetworkImage(
                     'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'),
@@ -133,8 +133,8 @@ class _BmiScreenState extends State<BmiScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header Section
-            Row(
-              children: const [
+            const Row(
+              children: [
                 Icon(Icons.favorite_rounded,
                     color: AppColors.primary, size: 14),
                 SizedBox(width: 6),
@@ -354,9 +354,9 @@ class _BmiScreenState extends State<BmiScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Column(
+                      const Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
+                        children: [
                           Text('HASIL ANALISIS',
                               style: TextStyle(
                                   fontSize: 11,
@@ -570,10 +570,10 @@ class _BmiScreenState extends State<BmiScreen> {
                         color: Colors.white, size: 20),
                   ),
                   const SizedBox(width: 14),
-                  Expanded(
+                  const Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
+                      children: [
                         Text('Simpan Catatan Hari Ini',
                             style: TextStyle(
                                 fontSize: 13.5,
