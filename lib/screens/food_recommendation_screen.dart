@@ -201,7 +201,7 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
                   ),
                   const SizedBox(height: 6),
                   const Text(
-                    'Kerja Bagus, Tasya! 👏',
+                    'Kerja Bagus, Kiky!',
                     style: TextStyle(
                         fontSize: 19,
                         fontWeight: FontWeight.w900,

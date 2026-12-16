@@ -82,6 +82,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   IconData _getSportIcon(String sportName) {
     switch (sportName) {
+      case 'Push Up':
+      case 'Pull Up':
+        return Icons.fitness_center_rounded;
+      case 'Sit Up':
+      case 'Squat':
+        return Icons.accessibility_new_rounded;
+      case 'Plank':
+        return Icons.self_improvement_rounded;
+      case 'Jumping Jack':
+        return Icons.flash_on_rounded;
       case 'Gym / Angkat Beban':
         return Icons.fitness_center_rounded;
       case 'Lari':

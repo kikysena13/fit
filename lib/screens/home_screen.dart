@@ -683,6 +683,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (n.contains('gym') || n.contains('beban') || n.contains('angkat')) {
         return Icons.fitness_center_rounded;
       }
+      if (n.contains('push up') || n.contains('pull up')) {
+        return Icons.fitness_center_rounded;
+      }
+      if (n.contains('sit up') || n.contains('squat')) {
+        return Icons.accessibility_new_rounded;
+      }
+      if (n.contains('plank')) return Icons.self_improvement_rounded;
+      if (n.contains('jumping jack')) return Icons.flash_on_rounded;
       if (n.contains('renang')) return Icons.pool_rounded;
       if (n.contains('basket')) return Icons.sports_basketball_rounded;
       if (n.contains('badminton') || n.contains('bulu')) {
@@ -711,6 +719,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (n.contains('gym') || n.contains('beban')) {
         return const Color(0xFFEDE9FE);
       }
+      if (n.contains('push up') ||
+          n.contains('pull up') ||
+          n.contains('sit up') ||
+          n.contains('squat')) {
+        return const Color(0xFFEDE9FE);
+      }
+      if (n.contains('plank')) return const Color(0xFFFDECEE);
+      if (n.contains('jumping jack')) return const Color(0xFFFEF9C3);
       if (n.contains('renang')) return const Color(0xFFE0F2FE);
       if (n.contains('basket')) return const Color(0xFFFFF7ED);
       if (n.contains('hiit') || n.contains('kardio')) {
@@ -731,6 +747,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (n.contains('gym') || n.contains('beban')) {
         return const Color(0xFF7C3AED);
       }
+      if (n.contains('push up') ||
+          n.contains('pull up') ||
+          n.contains('sit up') ||
+          n.contains('squat')) {
+        return const Color(0xFF7C3AED);
+      }
+      if (n.contains('plank')) return const Color(0xFFE11D48);
+      if (n.contains('jumping jack')) return const Color(0xFFCA8A04);
       if (n.contains('renang')) return const Color(0xFF0369A1);
       if (n.contains('basket')) return const Color(0xFFEA580C);
       if (n.contains('hiit') || n.contains('kardio')) {

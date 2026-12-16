@@ -20,46 +20,46 @@ class _AddActivityScreenState extends State<AddActivityScreen> {
 
   final List<Map<String, dynamic>> _sportsList = [
     {
-      'id': 'lari',
-      'name': 'Lari',
-      'rate': 8.0,
-      'rateLabel': '~8 kkal/m',
-      'icon': Icons.directions_run_rounded,
-    },
-    {
-      'id': 'bersepeda',
-      'name': 'Bersepeda',
-      'rate': 6.5,
-      'rateLabel': '~6.5 kkal/m',
-      'icon': Icons.directions_bike_rounded,
-    },
-    {
-      'id': 'renang',
-      'name': 'Renang',
-      'rate': 9.0,
-      'rateLabel': '~9 kkal/m',
-      'icon': Icons.pool_rounded,
-    },
-    {
-      'id': 'yoga',
-      'name': 'Yoga',
-      'rate': 4.0,
-      'rateLabel': '~4 kkal/m',
-      'icon': Icons.self_improvement_rounded,
-    },
-    {
-      'id': 'beban',
-      'name': 'Beban',
-      'rate': 5.5,
-      'rateLabel': '~5.5 kkal/m',
+      'id': 'push-up',
+      'name': 'Push Up',
+      'rate': 7.0,
+      'rateLabel': '~7 kkal/m',
       'icon': Icons.fitness_center_rounded,
     },
     {
-      'id': 'jalan',
-      'name': 'Jalan Kaki',
-      'rate': 3.8,
-      'rateLabel': '~3.8 kkal/m',
-      'icon': Icons.directions_walk_rounded,
+      'id': 'sit-up',
+      'name': 'Sit Up',
+      'rate': 5.0,
+      'rateLabel': '~5 kkal/m',
+      'icon': Icons.accessibility_new_rounded,
+    },
+    {
+      'id': 'pull-up',
+      'name': 'Pull Up',
+      'rate': 8.0,
+      'rateLabel': '~8 kkal/m',
+      'icon': Icons.fitness_center_rounded,
+    },
+    {
+      'id': 'squat',
+      'name': 'Squat',
+      'rate': 5.5,
+      'rateLabel': '~5.5 kkal/m',
+      'icon': Icons.accessibility_new_rounded,
+    },
+    {
+      'id': 'plank',
+      'name': 'Plank',
+      'rate': 3.5,
+      'rateLabel': '~3.5 kkal/m',
+      'icon': Icons.self_improvement_rounded,
+    },
+    {
+      'id': 'jumping-jack',
+      'name': 'Jumping Jack',
+      'rate': 8.0,
+      'rateLabel': '~8 kkal/m',
+      'icon': Icons.flash_on_rounded,
     },
   ];
 
@@ -75,7 +75,7 @@ class _AddActivityScreenState extends State<AddActivityScreen> {
   @override
   void initState() {
     super.initState();
-    _selectedSport = _sportsList[0]; // Default: Lari
+    _selectedSport = _sportsList[0];
   }
 
   void _adjustDuration(int delta) {
